@@ -2,17 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Menu, Scissors, Search } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, Scissors, Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
-  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
-  NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -24,34 +22,14 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-const services = [
-  {
-    title: "Haircut & Styling",
-    href: "/services/haircut",
-    description: "Cuts, blowouts and styling for every look.",
-  },
-  {
-    title: "Hair Coloring",
-    href: "/services/coloring",
-    description: "Highlights, balayage and full color.",
-  },
-  {
-    title: "Nails",
-    href: "/services/nails",
-    description: "Manicures, pedicures and nail art.",
-  },
-  {
-    title: "Facial & Skincare",
-    href: "/services/facial",
-    description: "Treatments that refresh and restore.",
-  },
-];
-
-const sansFont = "[font-family:ui-sans-serif,system-ui,sans-serif]";
-
-function Logo() {
+function Logo({ className, ...props }: Omit<React.ComponentProps<typeof Link>, "href">) {
   return (
-    <Link href="/" className="flex items-center gap-2">
+    <Link
+      href="/"
+      aria-label="SalonBook home"
+      className={cn("flex items-center gap-2", className)}
+      {...props}
+    >
       <Scissors
         className="size-6 -scale-x-100 text-[#B85C38]"
         strokeWidth={1.75}
@@ -86,7 +64,7 @@ const Navbar = () => {
         <Logo />
 
         {/* Desktop navigation */}
-        <NavigationMenu className={cn("hidden md:flex", sansFont)}>
+        <NavigationMenu className="hidden md:flex">
           <NavigationMenuList className="gap-10">
             <NavigationMenuItem>
               <NavigationMenuLink
@@ -99,43 +77,20 @@ const Navbar = () => {
             </NavigationMenuItem>
 
             <NavigationMenuItem>
-              <NavigationMenuTrigger className={navItemClass("/services")}>
-                Browse Services
-              </NavigationMenuTrigger>
-              <NavigationMenuContent
-                className={cn("w-[420px] bg-[#FAF6F1] p-2", sansFont)}
+              {/* Dropdown not built yet: links straight to /services for now */}
+              <NavigationMenuLink
+                render={<Link href="/services" />}
+                active={isActive("/services")}
+                className={navItemClass("/services")}
               >
-                <ul className="grid grid-cols-2 gap-1">
-                  {services.map((service) => (
-                    <li key={service.href}>
-                      <NavigationMenuLink
-                        render={<Link href={service.href} />}
-                        className="flex-col items-start gap-1 hover:bg-[#F1E9E0] focus:bg-[#F1E9E0]"
-                      >
-                        <span className="font-medium text-[#2B2420]">
-                          {service.title}
-                        </span>
-                        <span className="text-xs leading-snug text-[#8A7E75]">
-                          {service.description}
-                        </span>
-                      </NavigationMenuLink>
-                    </li>
-                  ))}
-                  <li className="col-span-2">
-                    <NavigationMenuLink
-                      render={<Link href="/services" />}
-                      className="justify-center font-medium text-[#B85C38] hover:bg-[#F1E9E0] focus:bg-[#F1E9E0]"
-                    >
-                      View all services <ArrowRight />
-                    </NavigationMenuLink>
-                  </li>
-                </ul>
-              </NavigationMenuContent>
+                Browse Services
+                <ChevronDown className="size-4" />
+              </NavigationMenuLink>
             </NavigationMenuItem>
 
             <NavigationMenuItem>
               <NavigationMenuLink
-                render={<Link href="/about" />}
+                render={<Link href="/#about" />}
                 active={isActive("/about")}
                 className={navItemClass("/about")}
               >
@@ -146,7 +101,7 @@ const Navbar = () => {
         </NavigationMenu>
 
         {/* Desktop actions */}
-        <div className={cn("hidden items-center gap-3 md:flex", sansFont)}>
+        <div className="hidden items-center gap-3 md:flex">
           <Button
             variant="ghost"
             size="icon-lg"
@@ -174,7 +129,7 @@ const Navbar = () => {
         </div>
 
         {/* Mobile navigation */}
-        <div className={cn("flex items-center gap-1 md:hidden", sansFont)}>
+        <div className="flex items-center gap-1 md:hidden">
           <Button
             variant="ghost"
             size="icon-lg"
@@ -199,11 +154,12 @@ const Navbar = () => {
             <SheetContent side="right" className="bg-[#FAF6F1]">
               <SheetHeader>
                 <SheetTitle className="font-[inherit]">
-                  <Logo />
+                  {/* Closes the menu when tapping the logo */}
+                  <SheetClose nativeButton={false} render={<Logo />} />
                 </SheetTitle>
               </SheetHeader>
 
-              <div className={cn("flex flex-col gap-1 px-4", sansFont)}>
+              <div className="flex flex-col gap-1 px-4">
                 <SheetClose
                   nativeButton={false}
                   render={
@@ -219,36 +175,30 @@ const Navbar = () => {
                   Home
                 </SheetClose>
 
-                <p className="px-3 pt-3 pb-1 text-xs font-semibold tracking-wider text-[#8A7E75] uppercase">
+                <SheetClose
+                  nativeButton={false}
+                  render={
+                    <Link
+                      href="/services"
+                      className={cn(
+                        "rounded-lg px-3 py-2 text-sm font-medium hover:bg-[#F1E9E0]",
+                        isActive("/services")
+                          ? "text-[#B85C38]"
+                          : "text-[#2B2420]"
+                      )}
+                    />
+                  }
+                >
                   Browse Services
-                </p>
-                {services.map((service) => (
-                  <SheetClose
-                    key={service.href}
-                    nativeButton={false}
-                    render={
-                      <Link
-                        href={service.href}
-                        className={cn(
-                          "rounded-lg px-3 py-2 text-sm hover:bg-[#F1E9E0]",
-                          isActive(service.href)
-                            ? "text-[#B85C38]"
-                            : "text-[#2B2420]"
-                        )}
-                      />
-                    }
-                  >
-                    {service.title}
-                  </SheetClose>
-                ))}
+                </SheetClose>
 
                 <SheetClose
                   nativeButton={false}
                   render={
                     <Link
-                      href="/about"
+                      href="/#about"
                       className={cn(
-                        "mt-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[#F1E9E0]",
+                        "rounded-lg px-3 py-2 text-sm font-medium hover:bg-[#F1E9E0]",
                         isActive("/about") ? "text-[#B85C38]" : "text-[#2B2420]"
                       )}
                     />
