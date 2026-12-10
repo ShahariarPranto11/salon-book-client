@@ -1,11 +1,29 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ArrowRight, ChevronDown, Menu, Scissors, Search } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  ChevronDown,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  Scissors,
+  Search,
+} from "lucide-react";
 
+import { signOut, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -21,8 +39,27 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
 
-function Logo({ className, ...props }: Omit<React.ComponentProps<typeof Link>, "href">) {
+const sansFont = "[font-family:ui-sans-serif,system-ui,sans-serif]";
+
+function getInitials(name?: string | null) {
+  if (!name?.trim()) return "U";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function formatRole(role?: string | null) {
+  if (!role || role === "user") return "Customer";
+  return role.charAt(0).toUpperCase() + role.slice(1);
+}
+
+function Logo({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof Link>, "href">) {
   return (
     <Link
       href="/"
@@ -43,6 +80,13 @@ function Logo({ className, ...props }: Omit<React.ComponentProps<typeof Link>, "
 
 const Navbar = () => {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session, isPending } = useSession();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const user = session?.user;
+  const initials = getInitials(user?.name);
+  const roleLabel = formatRole(user?.role);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -55,8 +99,38 @@ const Navbar = () => {
       "data-popup-open:bg-transparent data-popup-open:text-[#B85C38]",
       "data-open:bg-transparent data-open:hover:bg-transparent",
       isActive(href) &&
-        "text-[#B85C38] after:absolute after:bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-[#B85C38]"
+        "text-[#B85C38] after:absolute after:bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-[#B85C38]",
     );
+
+  const handleLogout = async () => {
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    try {
+      const result = await signOut();
+      if (result?.error) {
+        toast.add({
+          title: "Sign out failed",
+          description: result.error.message || "Please try again.",
+          type: "error",
+        });
+        return;
+      }
+      toast.add({
+        title: "Signed out",
+        description: "You have been logged out successfully.",
+      });
+      router.push("/");
+      router.refresh();
+    } catch {
+      toast.add({
+        title: "Sign out failed",
+        description: "Could not reach the server. Please try again.",
+        type: "error",
+      });
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#EDE6DE] bg-[#FAF6F1]/95 backdrop-blur">
@@ -110,22 +184,102 @@ const Navbar = () => {
           >
             <Search className="size-5" />
           </Button>
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link href="/signin" />}
-            className="h-9 rounded-full border-[#E3DAD0] bg-white px-5 text-[#2B2420] hover:border-[#B85C38] hover:bg-white hover:text-[#B85C38]"
-          >
-            Sign In
-          </Button>
-          <Button
-            nativeButton={false}
-            render={<Link href="/signup" />}
-            className="group h-10 rounded-full bg-[#B85C38] px-6 text-white shadow-sm hover:bg-[#A04E2E]"
-          >
-            Sign Up
-            <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
-          </Button>
+
+          {isPending ? (
+            <div className="flex items-center gap-2.5 pl-1">
+              <Skeleton className="size-9 rounded-full bg-[#EDE3DA]" />
+              <Skeleton className="h-4 w-24 rounded-full bg-[#EDE3DA]" />
+            </div>
+          ) : user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  "group flex cursor-pointer items-center gap-2.5 rounded-full py-1 pr-2.5 pl-1 transition-colors outline-none hover:bg-[#F1E9E0] focus-visible:ring-2 focus-visible:ring-[#B85C38]/30 data-popup-open:bg-[#F1E9E0]",
+                  sansFont,
+                )}
+              >
+                <Avatar className="size-9 after:border-[#E7D8CC]">
+                  {user.image && (
+                    <AvatarImage src={user.image} alt={user.name || "User"} />
+                  )}
+                  <AvatarFallback className="bg-[#F3E6DD] text-xs font-semibold text-[#B85C38]">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="max-w-32 truncate text-sm font-medium text-[#2B2420]">
+                  {user.name}
+                </span>
+                <ChevronDown className="size-4 text-[#8A7E75] transition-transform duration-200 group-data-popup-open:rotate-180" />
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent
+                align="end"
+                sideOffset={10}
+                className={cn(
+                  "w-60 rounded-2xl border border-[#EAE0D6] bg-white p-2 shadow-xl shadow-[#2B2420]/10 ring-0",
+                  sansFont,
+                )}
+              >
+                {/* User info header */}
+                <div className="flex items-center gap-3 px-2.5 py-2">
+                  <Avatar size="lg" className="after:border-[#E7D8CC]">
+                    {user.image && (
+                      <AvatarImage src={user.image} alt={user.name || "User"} />
+                    )}
+                    <AvatarFallback className="bg-[#F3E6DD] text-xs font-semibold text-[#B85C38]">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#2B2420]">
+                      {user.name}
+                    </p>
+                    <p className="truncate text-xs text-[#8A7E75]">
+                      {roleLabel}
+                    </p>
+                  </div>
+                </div>
+
+                <DropdownMenuSeparator className="my-1.5 bg-[#EFE6DE]" />
+
+                <DropdownMenuItem
+                  render={<Link href="/dashboard" />}
+                  className="cursor-pointer gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-[#2B2420] focus:bg-[#F3E6DD] focus:text-[#2B2420]"
+                >
+                  <LayoutGrid className="size-4 text-[#B85C38]" />
+                  Dashboard
+                </DropdownMenuItem>
+
+                <DropdownMenuItem
+                  disabled={isSigningOut}
+                  onClick={handleLogout}
+                  className="mt-0.5 cursor-pointer gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-[#C0463C] focus:bg-[#FCECEC] focus:text-[#B43C3C]"
+                >
+                  <LogOut className="size-4 text-[#C0463C]" />
+                  {isSigningOut ? "Logging out..." : "Logout"}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<Link href="/signin" />}
+                className="h-9 rounded-full border-[#E3DAD0] bg-white px-5 text-[#2B2420] hover:border-[#B85C38] hover:bg-white hover:text-[#B85C38]"
+              >
+                Sign In
+              </Button>
+              <Button
+                nativeButton={false}
+                render={<Link href="/signup" />}
+                className="group h-10 rounded-full bg-[#B85C38] px-6 text-white shadow-sm hover:bg-[#A04E2E]"
+              >
+                Sign Up
+                <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
+              </Button>
+            </>
+          )}
         </div>
 
         {/* Mobile navigation */}
@@ -167,7 +321,7 @@ const Navbar = () => {
                       href="/"
                       className={cn(
                         "rounded-lg px-3 py-2 text-sm font-medium hover:bg-[#F1E9E0]",
-                        isActive("/") ? "text-[#B85C38]" : "text-[#2B2420]"
+                        isActive("/") ? "text-[#B85C38]" : "text-[#2B2420]",
                       )}
                     />
                   }
@@ -184,7 +338,7 @@ const Navbar = () => {
                         "rounded-lg px-3 py-2 text-sm font-medium hover:bg-[#F1E9E0]",
                         isActive("/services")
                           ? "text-[#B85C38]"
-                          : "text-[#2B2420]"
+                          : "text-[#2B2420]",
                       )}
                     />
                   }
@@ -199,7 +353,9 @@ const Navbar = () => {
                       href="/#about"
                       className={cn(
                         "rounded-lg px-3 py-2 text-sm font-medium hover:bg-[#F1E9E0]",
-                        isActive("/about") ? "text-[#B85C38]" : "text-[#2B2420]"
+                        isActive("/about")
+                          ? "text-[#B85C38]"
+                          : "text-[#2B2420]",
                       )}
                     />
                   }
@@ -209,33 +365,86 @@ const Navbar = () => {
 
                 <Separator className="my-4 bg-[#EDE6DE]" />
 
-                <div className="flex flex-col gap-3">
-                  <SheetClose
-                    nativeButton={false}
-                    render={
-                      <Button
-                        variant="outline"
-                        nativeButton={false}
-                        render={<Link href="/signin" />}
-                        className="h-10 rounded-full border-[#E3DAD0] bg-white text-[#2B2420] hover:bg-white hover:text-[#B85C38]"
-                      />
-                    }
-                  >
-                    Sign In
-                  </SheetClose>
-                  <SheetClose
-                    nativeButton={false}
-                    render={
-                      <Button
-                        nativeButton={false}
-                        render={<Link href="/signup" />}
-                        className="h-10 rounded-full bg-[#B85C38] text-white hover:bg-[#A04E2E]"
-                      />
-                    }
-                  >
-                    Sign Up <ArrowRight />
-                  </SheetClose>
-                </div>
+                {user ? (
+                  <div className={cn("flex flex-col gap-2", sansFont)}>
+                    <div className="flex items-center gap-3 rounded-xl bg-white/80 p-3 ring-1 ring-[#EAE0D6]">
+                      <Avatar size="lg" className="after:border-[#E7D8CC]">
+                        {user.image && (
+                          <AvatarImage
+                            src={user.image}
+                            alt={user.name || "User"}
+                          />
+                        )}
+                        <AvatarFallback className="bg-[#F3E6DD] text-xs font-semibold text-[#B85C38]">
+                          {initials}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-[#2B2420]">
+                          {user.name}
+                        </p>
+                        <p className="truncate text-xs text-[#8A7E75]">
+                          {roleLabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    <SheetClose
+                      nativeButton={false}
+                      render={
+                        <Link
+                          href="/dashboard"
+                          className="flex items-center gap-2.5 rounded-xl bg-[#F3E6DD] px-3.5 py-2.5 text-sm font-medium text-[#2B2420] transition-colors hover:bg-[#ECDBCE]"
+                        />
+                      }
+                    >
+                      <LayoutGrid className="size-4 text-[#B85C38]" />
+                      Dashboard
+                    </SheetClose>
+
+                    <SheetClose
+                      render={
+                        <button
+                          type="button"
+                          disabled={isSigningOut}
+                          onClick={handleLogout}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-[#C0463C] transition-colors hover:bg-[#FCECEC] disabled:opacity-50"
+                        />
+                      }
+                    >
+                      <LogOut className="size-4" />
+                      {isSigningOut ? "Logging out..." : "Logout"}
+                    </SheetClose>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    <SheetClose
+                      nativeButton={false}
+                      render={
+                        <Button
+                          variant="outline"
+                          nativeButton={false}
+                          render={<Link href="/signin" />}
+                          className="h-10 rounded-full border-[#E3DAD0] bg-white text-[#2B2420] hover:bg-white hover:text-[#B85C38]"
+                        />
+                      }
+                    >
+                      Sign In
+                    </SheetClose>
+                    <SheetClose
+                      nativeButton={false}
+                      render={
+                        <Button
+                          nativeButton={false}
+                          render={<Link href="/signup" />}
+                          className="h-10 rounded-full bg-[#B85C38] text-white hover:bg-[#A04E2E]"
+                        />
+                      }
+                    >
+                      Sign Up <ArrowRight />
+                    </SheetClose>
+                  </div>
+                )}
               </div>
             </SheetContent>
           </Sheet>

@@ -46,7 +46,7 @@ const Banner = () => {
       {/* Soft decorative glows */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-32 -left-32 -z-10 size-[28rem] rounded-full bg-[#B85C38]/10 blur-3xl"
+        className="pointer-events-none absolute -top-32 -left-32 -z-10 size-112 rounded-full bg-[#B85C38]/10 blur-3xl"
       />
       <div
         aria-hidden
@@ -62,7 +62,7 @@ const Banner = () => {
               className={cn(
                 "h-8 gap-2 border-[#E3DAD0] bg-white/80 px-3.5 text-xs font-medium text-[#2B2420] shadow-sm backdrop-blur",
                 sansFont,
-                fadeUp
+                fadeUp,
               )}
             >
               <Sparkles className="text-[#B85C38]" />
@@ -74,7 +74,7 @@ const Banner = () => {
               className={cn(
                 "mt-7 text-5xl leading-[1.05] font-medium tracking-tight text-balance text-[#2B2420] sm:text-6xl xl:text-7xl",
                 fadeUp,
-                "motion-safe:delay-100"
+                "motion-safe:delay-100",
               )}
             >
               Beauty begins with a{" "}
@@ -103,7 +103,7 @@ const Banner = () => {
                 "mt-7 max-w-md text-base leading-relaxed text-pretty text-[#5C514A] sm:text-lg",
                 sansFont,
                 fadeUp,
-                "motion-safe:delay-200"
+                "motion-safe:delay-200",
               )}
             >
               Discover premium salon services from top-rated stylists and book
@@ -115,7 +115,7 @@ const Banner = () => {
                 "mt-8 flex flex-wrap items-center gap-3",
                 sansFont,
                 fadeUp,
-                "motion-safe:delay-300"
+                "motion-safe:delay-300",
               )}
             >
               <Button
@@ -143,14 +143,17 @@ const Banner = () => {
                 "mt-10 flex items-center gap-4",
                 sansFont,
                 fadeUp,
-                "motion-safe:delay-500"
+                "motion-safe:delay-500",
               )}
             >
               <AvatarGroup className="*:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-[#FAF6F1]">
                 {customers.map((customer) => (
                   <Avatar key={customer.initials} size="lg">
                     <AvatarFallback
-                      className={cn("text-xs font-semibold", customer.className)}
+                      className={cn(
+                        "text-xs font-semibold",
+                        customer.className,
+                      )}
                     >
                       {customer.initials}
                     </AvatarFallback>
@@ -175,7 +178,8 @@ const Banner = () => {
                   ))}
                 </div>
                 <p className="mt-1 text-sm text-[#8A7E75]">
-                  Loved by <span className="font-semibold text-[#2B2420]">2,000+</span>{" "}
+                  Loved by{" "}
+                  <span className="font-semibold text-[#2B2420]">2,000+</span>{" "}
                   clients this month
                 </p>
               </div>
@@ -186,7 +190,7 @@ const Banner = () => {
               className={cn(
                 "mt-10 grid max-w-md grid-cols-3 divide-x divide-[#E3DAD0] border-t border-[#E3DAD0] pt-6",
                 fadeUp,
-                "motion-safe:delay-700"
+                "motion-safe:delay-700",
               )}
             >
               {stats.map((stat) => (
@@ -194,7 +198,7 @@ const Banner = () => {
                   <dt
                     className={cn(
                       "text-xs tracking-wide text-[#8A7E75] uppercase",
-                      sansFont
+                      sansFont,
                     )}
                   >
                     {stat.label}
@@ -212,8 +216,8 @@ const Banner = () => {
         <div className="relative px-4 pb-14 sm:px-6 lg:p-0">
           <div
             className={cn(
-              "relative h-80 overflow-hidden rounded-3xl sm:h-[28rem] lg:h-full lg:rounded-none lg:rounded-bl-[4rem]",
-              "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-1000"
+              "relative h-80 overflow-hidden rounded-3xl sm:h-112 lg:h-full lg:rounded-none lg:rounded-bl-[4rem]",
+              "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-1000",
             )}
           >
             <Image
@@ -230,7 +234,7 @@ const Banner = () => {
             {/* Warm gradient to blend the photo with the page */}
             <div
               aria-hidden
-              className="absolute inset-0 bg-gradient-to-t from-[#2B2420]/40 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#FAF6F1]/25 lg:via-transparent"
+              className="absolute inset-0 bg-linear-to-t from-[#2B2420]/40 via-transparent to-transparent lg:bg-linear-to-r lg:from-[#FAF6F1]/25 lg:via-transparent"
             />
           </div>
 
@@ -240,7 +244,7 @@ const Banner = () => {
               "absolute bottom-20 left-8 flex items-center gap-3 rounded-2xl border border-white/60 bg-white/90 p-3 pr-5 shadow-xl shadow-[#2B2420]/10 backdrop-blur-md sm:left-10 lg:bottom-12 lg:-left-10",
               sansFont,
               fadeUp,
-              "motion-safe:delay-700"
+              "motion-safe:delay-700",
             )}
           >
             <span className="flex size-10 items-center justify-center rounded-xl bg-[#B85C38]/10 text-[#B85C38]">
@@ -260,7 +264,7 @@ const Banner = () => {
               "absolute top-6 right-8 hidden items-center gap-2 rounded-full border border-white/60 bg-white/90 px-4 py-2 shadow-lg shadow-[#2B2420]/10 backdrop-blur-md sm:flex lg:top-10 lg:right-10",
               sansFont,
               fadeUp,
-              "motion-safe:delay-1000"
+              "motion-safe:delay-1000",
             )}
           >
             <Star className="size-4 fill-[#E0A040] text-[#E0A040]" />
