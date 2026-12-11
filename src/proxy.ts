@@ -16,7 +16,7 @@ export function proxy(request: NextRequest) {
   );
 
   if (isAuthRoute && hasSession) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   if (isProtectedRoute && !hasSession) {

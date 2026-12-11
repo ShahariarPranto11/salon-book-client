@@ -87,6 +87,10 @@ const Navbar = () => {
   const user = session?.user;
   const initials = getInitials(user?.name);
   const roleLabel = formatRole(user?.role);
+  const dashboardHref =
+    user?.role === "admin" ? "/dashboard/admin" : "/dashboard/user";
+  const dashboardLabel =
+    user?.role === "admin" ? "Admin Dashboard" : "Dashboard";
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -243,11 +247,11 @@ const Navbar = () => {
                 <DropdownMenuSeparator className="my-1.5 bg-[#EFE6DE]" />
 
                 <DropdownMenuItem
-                  render={<Link href="/dashboard" />}
+                  render={<Link href={dashboardHref} />}
                   className="cursor-pointer gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-[#2B2420] focus:bg-[#F3E6DD] focus:text-[#2B2420]"
                 >
                   <LayoutGrid className="size-4 text-[#B85C38]" />
-                  Dashboard
+                  {dashboardLabel}
                 </DropdownMenuItem>
 
                 <DropdownMenuItem
@@ -393,13 +397,13 @@ const Navbar = () => {
                       nativeButton={false}
                       render={
                         <Link
-                          href="/dashboard"
+                          href={dashboardHref}
                           className="flex items-center gap-2.5 rounded-xl bg-[#F3E6DD] px-3.5 py-2.5 text-sm font-medium text-[#2B2420] transition-colors hover:bg-[#ECDBCE]"
                         />
                       }
                     >
                       <LayoutGrid className="size-4 text-[#B85C38]" />
-                      Dashboard
+                      {dashboardLabel}
                     </SheetClose>
 
                     <SheetClose

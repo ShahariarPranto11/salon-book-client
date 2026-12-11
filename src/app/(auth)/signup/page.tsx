@@ -155,7 +155,7 @@ const SignUpPage = () => {
         title: "Account created successfully!",
         description: "Welcome to SalonBook — you are now signed in.",
       });
-      router.push("/");
+      router.push("/dashboard/user");
       router.refresh();
     } catch {
       setError("Unable to create account. Please try again.");
@@ -170,7 +170,7 @@ const SignUpPage = () => {
     try {
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: "/dashboard",
       });
       if (error) {
         setError(

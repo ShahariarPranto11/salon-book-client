@@ -39,9 +39,13 @@ export interface DashboardUser {
 }
 
 const navItems = [
-  { label: "Overview", href: "/dashboard", icon: LayoutGrid },
-  { label: "My Appointments", href: "/dashboard/appointments", icon: Calendar },
-  { label: "My Profile", href: "/dashboard/profile", icon: User },
+  { label: "Overview", href: "/dashboard/user", icon: LayoutGrid },
+  {
+    label: "My Appointments",
+    href: "/dashboard/user/appointments",
+    icon: Calendar,
+  },
+  { label: "My Profile", href: "/dashboard/user/profile", icon: User },
 ];
 
 function getInitials(name?: string | null) {
@@ -103,8 +107,8 @@ function SidebarContent({
         <nav aria-label="Dashboard navigation" className={cn("mt-3 space-y-1.5", sansFont)}>
           {navItems.map(({ label, href, icon: Icon }) => {
             const active =
-              href === "/dashboard"
-                ? pathname === "/dashboard"
+              href === "/dashboard/user"
+                ? pathname === "/dashboard/user"
                 : pathname.startsWith(href);
 
             const linkEl = (
@@ -134,7 +138,7 @@ function SidebarContent({
       {/* Bottom user card & logout */}
       <div className={cn("space-y-3 pt-6", sansFont)}>
         <Link
-          href="/dashboard/profile"
+          href="/dashboard/user/profile"
           className="flex items-center gap-3 rounded-2xl bg-white/8 p-3 transition-colors hover:bg-white/12"
         >
           <Avatar className="size-10 after:border-white/15">
@@ -294,7 +298,7 @@ export function DashboardShell({
               </Button>
 
               <Link
-                href="/dashboard/profile"
+                href="/dashboard/user/profile"
                 aria-label="My Profile"
                 className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#B85C38]/40"
               >
