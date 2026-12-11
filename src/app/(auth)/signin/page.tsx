@@ -24,7 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { GoogleIcon } from "@/components/shared/GoogleIcon";
-import { authClient, signIn } from "@/lib/auth-client";
+import { signIn } from "@/lib/auth-client";
 import { toast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
 
@@ -70,17 +70,11 @@ const SignInPage = () => {
         );
         return;
       }
-      const sessionRes = await authClient.getSession();
-      const targetPath =
-        sessionRes.data?.user?.role === "admin"
-          ? "/dashboard/admin"
-          : "/dashboard/user";
-
       toast.add({
         title: "Signed in successfully!",
         description: "Welcome back to SalonBook.",
       });
-      router.push(targetPath);
+      router.push("/");
       router.refresh();
     } catch {
       setError("Invalid email or password. Please try again.");
@@ -95,7 +89,7 @@ const SignInPage = () => {
     try {
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: "/",
       });
       if (error) {
         setError(
