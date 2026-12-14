@@ -24,14 +24,14 @@ const items: ShowcaseItem[] = [
   {
     tag: "Skincare",
     caption: "Skincare that starts with you.",
-    href: "/services?category=facial",
+    href: "/services",
     image: skincareImage,
     alt: "Esthetician performing a relaxing facial treatment in a bright skincare room",
   },
   {
     tag: "Styling",
     caption: "A fresh look, made your own.",
-    href: "/services?category=haircut",
+    href: "/services",
     image: haircutImage,
     alt: "Hairstylist cutting and layering a client's hair with scissors and comb",
   },
