@@ -98,7 +98,7 @@ export default function AdminProfilePage() {
 
       if (updateError) {
         setError(
-          updateError.message || "Unable to update profile. Please try again."
+          updateError.message || "Unable to update profile. Please try again.",
         );
         return;
       }
@@ -134,7 +134,7 @@ export default function AdminProfilePage() {
         <Card
           className={cn(
             "gap-0 overflow-hidden rounded-3xl border border-[#EAE0D6] bg-white p-0 shadow-xs ring-0",
-            sansFont
+            sansFont,
           )}
         >
           {/* Decorative warm gradient header */}
@@ -217,7 +217,7 @@ export default function AdminProfilePage() {
         <Card
           className={cn(
             "gap-0 rounded-3xl border border-[#EAE0D6] bg-white p-6 shadow-xs ring-0 sm:p-8",
-            sansFont
+            sansFont,
           )}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
