@@ -161,7 +161,7 @@ const Navbar = () => {
                 active={isActive("/services")}
                 className={navItemClass("/services")}
               >
-                Browse Services
+                Services
                 <ChevronDown className="size-4" />
               </NavigationMenuLink>
             </NavigationMenuItem>
