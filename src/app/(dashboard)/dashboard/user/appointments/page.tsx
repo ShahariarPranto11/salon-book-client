@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertCircle,
   Calendar,
@@ -14,9 +14,10 @@ import {
   User,
 } from "lucide-react";
 
-import type {
-  Appointment,
-  AppointmentStatus,
+import {
+  verifyStripePaymentSession,
+  type Appointment,
+  type AppointmentStatus,
 } from "@/lib/api/appointments";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -109,6 +110,52 @@ export default function MyAppointmentsPage() {
   const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
   const [payTarget, setPayTarget] = useState<Appointment | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
+
+  // Handle Stripe Checkout return query params by verifying directly with Stripe via backend
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paymentState = params.get("payment");
+    const sessionId = params.get("session_id");
+    if (!paymentState) return;
+
+    window.history.replaceState({}, "", window.location.pathname);
+
+    if (paymentState === "success" && sessionId) {
+      verifyStripePaymentSession(sessionId)
+        .then(() => {
+          toast.add({
+            title: "Payment confirmed",
+            description:
+              "Your Stripe payment was verified and your appointment is now marked as Paid.",
+          });
+          return refetch();
+        })
+        .catch((err: unknown) => {
+          toast.add({
+            title: "Payment verification pending",
+            description:
+              err instanceof Error
+                ? err.message
+                : "Refreshing appointment status...",
+            type: "error",
+          });
+          return refetch();
+        });
+    } else if (paymentState === "success") {
+      toast.add({
+        title: "Payment submitted",
+        description: "Refreshing your appointment status from the server.",
+      });
+      void refetch();
+    } else if (paymentState === "cancelled") {
+      toast.add({
+        title: "Payment cancelled",
+        description: "You can complete payment anytime before your appointment.",
+        type: "error",
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const filteredAppointments =
     activeFilter === "all"

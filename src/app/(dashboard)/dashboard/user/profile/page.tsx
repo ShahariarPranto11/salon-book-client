@@ -10,10 +10,12 @@ import {
   Mail,
   Save,
   ShieldCheck,
+  Upload,
   User,
 } from "lucide-react";
 
 import { authClient, useSession } from "@/lib/auth-client";
+import { uploadProfileImage } from "@/lib/api/uploads";
 import { isSafeImageUrl } from "@/lib/email-validation";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -45,6 +47,31 @@ export default function MyProfilePage() {
   const [previewError, setPreviewError] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setIsUploadingPhoto(true);
+    try {
+      const { url } = await uploadProfileImage(file);
+      setImageUrl(url);
+      setPreviewError(false);
+      await authClient.updateUser({ image: url });
+      toast.add({
+        title: "Profile photo updated",
+        description: "Your new photo was uploaded via ImgBB and saved.",
+      });
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to upload profile photo."
+      );
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
 
   const currentName = name ?? user?.name ?? "";
   const currentImage = imageUrl ?? user?.image ?? "";
@@ -253,10 +280,31 @@ export default function MyProfilePage() {
                   className="h-11 rounded-xl border-[#E3DAD0] bg-[#FDFBF9] pl-10 text-sm text-[#2B2420] placeholder:text-[#A89C93] focus-visible:border-[#B85C38] focus-visible:bg-white focus-visible:ring-[#B85C38]/20"
                 />
               </div>
-              <p className="text-[11px] text-[#8A7E75]">
-                Enter an HTTPS image link (direct file upload will be added in
-                the backend phase).
-              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E3DAD0] bg-[#FAF6F1] px-3.5 py-1.5 text-xs font-medium text-[#2B2420] transition-colors hover:border-[#B85C38] hover:text-[#B85C38]">
+                  {isUploadingPhoto ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin text-[#B85C38]" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="size-3.5 text-[#B85C38]" />
+                      Upload Photo (ImgBB)
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={handlePhotoUpload}
+                    disabled={isUploadingPhoto}
+                    className="hidden"
+                  />
+                </label>
+                <span className="text-[11px] text-[#8A7E75]">
+                  JPEG, PNG, WebP, or GIF up to 5 MB.
+                </span>
+              </div>
             </div>
 
             {error && (
