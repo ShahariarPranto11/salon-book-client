@@ -239,24 +239,26 @@ const Banner = () => {
           </div>
 
           {/* Floating card: next available slot */}
-          <div
+          <Link
+            href="/services"
+            aria-label="Book next available appointment"
             className={cn(
-              "absolute bottom-20 left-8 flex items-center gap-3 rounded-2xl border border-white/60 bg-white/90 p-3 pr-5 shadow-xl shadow-[#2B2420]/10 backdrop-blur-md sm:left-10 lg:bottom-12 lg:-left-10",
+              "group absolute bottom-20 left-8 flex items-center gap-3 rounded-2xl border border-white/60 bg-white/90 p-3 pr-5 shadow-xl shadow-[#2B2420]/10 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#B85C38]/40 hover:bg-white sm:left-10 lg:bottom-12 lg:-left-10",
               sansFont,
               fadeUp,
               "motion-safe:delay-700",
             )}
           >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-[#B85C38]/10 text-[#B85C38]">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-[#B85C38]/10 text-[#B85C38] transition-colors group-hover:bg-[#B85C38] group-hover:text-white">
               <CalendarCheck className="size-5" />
             </span>
             <div>
               <p className="text-xs text-[#8A7E75]">Next available</p>
-              <p className="text-sm font-semibold text-[#2B2420]">
-                Today, 3:00 PM
+              <p className="text-sm font-semibold text-[#2B2420] group-hover:text-[#B85C38]">
+                Book Now &rarr;
               </p>
             </div>
-          </div>
+          </Link>
 
           {/* Floating card: rating */}
           <div
