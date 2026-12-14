@@ -49,14 +49,30 @@ import {
 
 const sansFont = "[font-family:ui-sans-serif,system-ui,sans-serif]";
 
-type FilterOption = "all" | AppointmentStatus;
+type FilterOption = "active" | "paid" | "all" | AppointmentStatus;
 
 const filterTabs: { value: FilterOption; label: string }[] = [
-  { value: "all", label: "All" },
+  { value: "active", label: "Active" },
+  { value: "paid", label: "Paid" },
   { value: "pending", label: "Pending" },
   { value: "confirmed", label: "Confirmed" },
   { value: "cancelled", label: "Cancelled" },
+  { value: "all", label: "All" },
 ];
+
+function matchesFilter(item: Appointment, filter: FilterOption): boolean {
+  if (filter === "all") return true;
+  if (filter === "active") {
+    return (
+      item.status === "pending" ||
+      (item.status === "confirmed" && item.paymentStatus !== "paid")
+    );
+  }
+  if (filter === "paid") {
+    return item.paymentStatus === "paid";
+  }
+  return item.status === filter;
+}
 
 function ServiceThumbnail({
   src,
@@ -103,7 +119,7 @@ export default function MyAppointmentsPage() {
     payAppointment,
   } = useAppointments();
 
-  const [activeFilter, setActiveFilter] = useState<FilterOption>("all");
+  const [activeFilter, setActiveFilter] = useState<FilterOption>("active");
   const [selectedDetailsId, setSelectedDetailsId] = useState<string | null>(
     null
   );
@@ -157,10 +173,9 @@ export default function MyAppointmentsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filteredAppointments =
-    activeFilter === "all"
-      ? appointments
-      : appointments.filter((item) => item.status === activeFilter);
+  const filteredAppointments = appointments.filter((item) =>
+    matchesFilter(item, activeFilter)
+  );
 
   const detailsAppointment =
     appointments.find((item) => item.id === selectedDetailsId) ?? null;
@@ -232,10 +247,9 @@ export default function MyAppointmentsPage() {
       >
         {filterTabs.map((tab) => {
           const isActive = activeFilter === tab.value;
-          const count =
-            tab.value === "all"
-              ? appointments.length
-              : appointments.filter((a) => a.status === tab.value).length;
+          const count = appointments.filter((a) =>
+            matchesFilter(a, tab.value)
+          ).length;
 
           return (
             <button
