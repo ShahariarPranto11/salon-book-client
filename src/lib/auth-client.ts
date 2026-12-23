@@ -3,8 +3,11 @@ import { inferAdditionalFields, jwtClient } from "better-auth/client/plugins";
 import type { auth } from "./auth";
 
 export const authClient = createAuthClient({
-  /** The base URL of the server (optional if you're using the same domain) */
-  baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
+  /** Use current origin in the browser so same-origin cookies & auth work across all Vercel URLs */
+  baseURL:
+    typeof window !== "undefined"
+      ? window.location.origin
+      : process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
   plugins: [inferAdditionalFields<typeof auth>(), jwtClient()],
 });
 

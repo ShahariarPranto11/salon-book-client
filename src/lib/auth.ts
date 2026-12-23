@@ -14,19 +14,43 @@ const client =
   globalForMongo.__salonBookMongoClient ??
   new MongoClient(process.env.DB_URI as string, {
     maxPoolSize: 10,
+    minPoolSize: 0,
+    maxIdleTimeMS: 60_000,
+    serverSelectionTimeoutMS: 10_000,
+    socketTimeoutMS: 45_000,
   });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForMongo.__salonBookMongoClient = client;
-}
+globalForMongo.__salonBookMongoClient = client;
 
 const db = client.db("salon-book");
 
 const authBaseUrl = (
-  process.env.BETTER_AUTH_URL || "http://localhost:3000"
+  process.env.BETTER_AUTH_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000")
 ).replace(/\/$/, "");
 
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      authBaseUrl,
+      process.env.NEXT_PUBLIC_BETTER_AUTH_URL?.replace(/\/$/, ""),
+      process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+      process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : undefined,
+      "https://salon-book-client-*.vercel.app",
+      "http://localhost:3000",
+    ].filter((origin): origin is string => Boolean(origin))
+  )
+);
+
 export const auth = betterAuth({
+  baseURL: authBaseUrl,
+  trustedOrigins,
   database: mongodbAdapter(db, {
     client,
   }),
