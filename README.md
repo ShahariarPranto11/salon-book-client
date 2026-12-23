@@ -2,7 +2,6 @@
 
 **Live Website:** https://salon-book-client-rho.vercel.app  
 **Live Backend API:** https://salon-book-server-henna.vercel.app  
-**Backend Repository:** https://github.com/ShahariarPranto11/salon-book-server
 
 SalonBook is a modern full-stack salon service discovery and appointment booking platform built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, **Better Auth (JWT + Google OAuth + Email/Password)**, **Stripe Checkout**, and **ImgBB** image uploads.
 
